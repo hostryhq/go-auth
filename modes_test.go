@@ -51,7 +51,7 @@ func newModesHarness(t *testing.T) *modesHarness {
 	})
 	forgetful := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		h.hit = true
-		io.WriteString(w, "data")
+		_, _ = io.WriteString(w, "data")
 	})
 	g, m := h.guard, h.mux
 	g.Handle(m, "GET /v1/me", auth.Policy{OperationID: "getMe", Authenticated: true}, plain)

@@ -155,14 +155,14 @@ func (p Policy) Validate(cat *Catalogue) error {
 		}
 	}
 	if p.realm() == RealmVendor {
-		if !p.Internal || !(p.Authenticated || strings.HasPrefix(p.Permission, "admin.")) {
+		if !p.Internal || (!p.Authenticated && !strings.HasPrefix(p.Permission, "admin.")) {
 			return fmt.Errorf("auth: policy %q: vendor routes are internal and need an admin.* permission or authenticated", p.OperationID)
 		}
 	}
 	if p.PlatformAudit && (p.realm() != RealmVendor || p.VendorAuditNone) {
 		return fmt.Errorf("auth: policy %q: PlatformAudit is for vendor-realm routes that write an audit row", p.OperationID)
 	}
-	if p.VendorAuditNone && !(p.DirectoryClass && p.realm() == RealmVendor) {
+	if p.VendorAuditNone && (!p.DirectoryClass || p.realm() != RealmVendor) {
 		return fmt.Errorf("auth: policy %q: x-vendor-audit: none is allowed on directory-class vendor operations only", p.OperationID)
 	}
 	return nil

@@ -84,10 +84,6 @@ func TestCheckGoSourceAndMarkers(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var lines []int
-	for _, f := range got {
-		lines = append(lines, f.Line)
-	}
 	// listLeaky (line 5) and the marker with no reason (line 12); the marked
 	// statements and the English sentence are not findings.
 	if len(got) != 2 || got[0].Line != 5 || got[1].Line != 12 || !strings.Contains(got[1].Message, "reason") {

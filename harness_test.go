@@ -126,7 +126,7 @@ func newHarness(t *testing.T) *harness {
 	audited := auditedFor("")
 	forgetful := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		h.hit = true
-		io.WriteString(w, "data") // success without ever recording the vendor access
+		_, _ = io.WriteString(w, "data") // success without ever recording the vendor access
 	})
 	g, m := h.guard, h.mux
 	g.Handle(m, "GET /v1/orders", auth.Policy{OperationID: "listOrders", Permission: authtest.OrderRead}, plain)

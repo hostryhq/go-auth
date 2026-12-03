@@ -131,7 +131,7 @@ func ceilingDenies(p Principal, def Permission) bool {
 			return true
 		}
 		if p.Mode == ModeAct {
-			return !(def.SupportViewable || def.SupportActable)
+			return !def.SupportViewable && !def.SupportActable
 		}
 		return !def.SupportViewable
 	}
