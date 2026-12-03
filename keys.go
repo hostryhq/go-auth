@@ -1,6 +1,7 @@
 package auth
 
 import (
+	"bytes"
 	"context"
 	"crypto/ecdsa"
 	"crypto/elliptic"
@@ -9,7 +10,6 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
-	"math/big"
 	"sync"
 	"time"
 )
@@ -172,8 +172,19 @@ func ParseJWKS(b []byte) (map[string]*ecdsa.PublicKey, error) {
 		if errx != nil || erry != nil {
 			return nil, errors.New("auth: jwks: bad coordinates")
 		}
-		pub := &ecdsa.PublicKey{Curve: elliptic.P256(), X: new(big.Int).SetBytes(x), Y: new(big.Int).SetBytes(y)}
-		if _, err := pub.ECDH(); err != nil { // validates the point is on the curve
+		// Uncompressed SEC1 point (0x04 || X || Y). Coordinates are left-padded
+		// to 32 bytes so a JWK that trimmed leading zeros is still accepted, as
+		// before; ParseUncompressedPublicKey validates the point is on the curve.
+		x, y = bytes.TrimLeft(x, "\x00"), bytes.TrimLeft(y, "\x00")
+		if len(x) > 32 || len(y) > 32 {
+			return nil, errors.New("auth: jwks: point not on curve")
+		}
+		point := make([]byte, 65)
+		point[0] = 4
+		copy(point[33-len(x):33], x)
+		copy(point[65-len(y):], y)
+		pub, err := ecdsa.ParseUncompressedPublicKey(elliptic.P256(), point)
+		if err != nil {
 			return nil, errors.New("auth: jwks: point not on curve")
 		}
 		out[k.Kid] = pub

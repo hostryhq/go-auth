@@ -166,7 +166,7 @@ func TestServiceTransportPassesBothCredentials(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	resp.Body.Close()
+	_ = resp.Body.Close()
 	if gotAuth != "Bearer "+user {
 		t.Fatal("the user's token was not passed on")
 	}

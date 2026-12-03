@@ -17,7 +17,6 @@ import (
 type repo struct {
 	mu   sync.Mutex
 	rows map[string]string // id -> outlet
-	n    int
 	// leak makes List ignore the caller's scope, the bug T14 exists to catch.
 	leak bool
 	// trustFilter makes ListFiltered use the request's outlet filter as the
