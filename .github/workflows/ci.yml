@@ -17,13 +17,13 @@ permissions:
 
 jobs:
   go:
-    uses: hostryhq/.github/.github/workflows/go-ci.yml@main
+    uses: hostryhq/.github/.github/workflows/go-ci.yml@1dbdfa1ffbe2100c4515e259c2dbaecaf0894a75 # .github PR #5 head, 2026-12-03
     # This repo imports the private hostryhq/go-common module.
     secrets:
       private-modules-token: ${{ secrets.GO_PRIVATE_MODULES_TOKEN }}
 
   gitleaks:
-    uses: hostryhq/.github/.github/workflows/gitleaks.yml@main
+    uses: hostryhq/.github/.github/workflows/gitleaks.yml@1dbdfa1ffbe2100c4515e259c2dbaecaf0894a75 # .github PR #5 head, 2026-12-03
 
   # Single status check for the ruleset: "ci / required".
   required:
